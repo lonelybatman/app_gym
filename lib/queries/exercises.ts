@@ -112,7 +112,7 @@ function adaptExerciseRow(row: NewExerciseRow): ExerciseWithCombo {
   const optList = row.options ?? [];
   const adapted = optList.map((o) => ({
     is_default_star: o.is_default_setup === 'star',
-    is_default: o.is_default_setup === 'star',
+    is_default: o.is_default_setup === 'star' || o.is_default_setup === 'true',
     name: o.equipment_name,
     config: normalizeEquipmentConfig(o.details ?? {}),
   }));
@@ -173,7 +173,7 @@ function adaptEquipmentRow(row: NewEquipmentRow): EquipmentOption {
     exercise_id: row.exercise_id,
     name: row.equipment_name,
     is_available: true, // "false" rows are filtered out at query level
-    is_default: isStar,
+    is_default: isStar || row.is_default_setup === 'true',
     is_default_star: isStar,
     config: details,
     info_equipment: (details.info_equipment as string) ?? null,

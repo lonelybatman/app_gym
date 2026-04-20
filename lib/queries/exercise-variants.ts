@@ -29,6 +29,7 @@ export type ExerciseVariantMember = {
   group_id: string;
   exercise_id: string;
   is_default_entry: boolean;
+  is_superdefault: boolean;
   discriminant: Record<string, unknown>;
   sort_order: number;
 };
@@ -65,16 +66,26 @@ export async function fetchExerciseVariantGroupByExerciseId(
       .order('axis_index', { ascending: true }),
     supabase
       .from('exercise_variant_member')
-      .select('id, group_id, exercise_id, is_default_entry, discriminant, sort_order')
+      .select('id, group_id, exercise_id, is_default_entry, discriminant, sort_order, exercise:exercises(is_superdefault)')
       .eq('group_id', groupId)
       .order('sort_order', { ascending: true }),
   ]);
 
   if (groupRes.error || !groupRes.data) return null;
 
+  const members: ExerciseVariantMember[] = (membersRes.data ?? []).map((r: any) => ({
+    id: r.id,
+    group_id: r.group_id,
+    exercise_id: r.exercise_id,
+    is_default_entry: r.is_default_entry,
+    is_superdefault: r.exercise?.is_superdefault ?? false,
+    discriminant: r.discriminant,
+    sort_order: r.sort_order,
+  }));
+
   return {
     group: groupRes.data as ExerciseVariantGroupBundle['group'],
     axes: (axesRes.data ?? []) as ExerciseVariantAxis[],
-    members: (membersRes.data ?? []) as ExerciseVariantMember[],
+    members,
   };
 }

@@ -76,9 +76,11 @@ export default function ExerciseBuilderScreen() {
   const {
     exerciseId,
     dayNumber,
+    superdefaultOnly,
   } = useLocalSearchParams<{
     exerciseId: string;
     dayNumber?: string;
+    superdefaultOnly?: string;
   }>();
   const router = useRouter();
   const { state, updateDay } = useCreatePlan();
@@ -215,13 +217,14 @@ export default function ExerciseBuilderScreen() {
     );
   }, [exercise, builderState, targetMuscle, options, handsMode, cablesMode]);
 
-  const variantMembersSorted = useMemo(
-    () =>
-      variantBundle
-        ? [...variantBundle.members].sort((a, b) => a.sort_order - b.sort_order)
-        : [],
-    [variantBundle],
-  );
+  const variantMembersSorted = useMemo(() => {
+    if (!variantBundle) return [];
+    let members = [...variantBundle.members].sort((a, b) => a.sort_order - b.sort_order);
+    if (superdefaultOnly === '1') {
+      members = members.filter((m) => m.is_superdefault);
+    }
+    return members;
+  }, [variantBundle, superdefaultOnly]);
 
   const showVariantExecutionPicker = variantMembersSorted.length >= 2;
 
